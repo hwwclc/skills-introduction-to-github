@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三角形条件补充</title>
+<style>
+  /* ========== 基础与变量 ========== */
+  *{
+margin:0;padding:0;box-sizing
+:border-box}
+  :root
+{
+    --blue:
+#1e5ec8; --blue-deep:#17479e; --blue-soft:#e8f0fc; --blue-border:#c6d9f6
+;
+    --amber:
+#d9820b; --amber-deep:#a85d05; --amber-soft:#fdf3e2
+;
+    --red:
+#d64550; --red-soft:#fdecec
+;
+    --ink:
+#1c2433; --ink-2:#5a6478; --ink-3:#8d96a8
+;
+    --line:
+#dfe4ee; --card:#ffffff
+;
+    --mono:
+'SFMono-Regular',Consolas,'Liberation Mono',Menlo,'Courier New'
+,monospace;
+    --serif:Georgia,
+'Times New Roman','Songti SC'
+,serif;
+  }
+  body
+{
+    background-color:#f2f4f8
+;
+    /* 方格纸纹理：呼应几何主题 */
+    background-image
+:
+      linear-gradient(rgba(30,94,200,.05) 1px, transparent 1px
+),
+      linear-gradient(90deg, rgba(30,94,200,.05) 1px, transparent 1px
+);
+    background-size:28px 28px
+;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei'
+,sans-serif;
+    color:var(--ink); font-size:15px; line-height:1.5
+;
+  }
+  :focus-visible{outline:2px solid var(--blue);outline-offset:2px
+}
+  .hidden{display:none!important
+}
+
+  .wrap{max-width:1020px;margin:0 auto;padding:42px 20px 56px
+}
+
+  /* ========== 标题区 ========== */
+  header{text-align:center;margin-bottom:30px
+}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:var(--blue);font-weight:700;margin-bottom:12px
+}
+  h1{font-size:34px;font-weight:800;letter-spacing:.02em
+}
+  .sub{margin-top:10px;font-size:14px;color:var(--ink-2
+)}
+
+  /* ========== 布局与卡片 ========== */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items
+:start}
+  .card{background:var(--card);border:1px solid #e6eaf2;border-radius:16px
+;
+        box-shadow:0 1px 2px rgba(23,43,77,.06),0 10px 30px rgba(23,43,77,.07
+);
+        padding:22px 24px
+}
+
+  .sec{margin-bottom:24px
+}
+  .sec:last-child{margin-bottom:0
+}
+  .sec-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800
+;
+             letter-spacing:.04em;color:#38425a;margin:0 0 12px
+}
+  .sec-title::before{content:'';width:4px;height:15px;border-radius:2px;background:var(--blue);flex
+:none}
+  .sec-title .unit-note{margin-left:auto;font-size:11px;color:var(--ink-3);font-weight:500;letter-spacing:0
+}
+
+  .type-desc{margin-top:10px;font-size:12.5px;color:var(--ink-3);line-height:1.7
+;
+             background:#f7f9fc;border:1px solid #eef1f7;border-radius:8px;padding:8px 12px
+}
+
+  /* ========== 表单 ========== */
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px
+}
+  .fields.three{grid-template-columns:repeat(3,1
+fr)}
+  .field.full{grid-column:1/-1
+}
+  .field{display:flex;flex-direction:column;gap:6px;min-width:0
+}
+  .field label{font-size:13px;color:var(--ink-2);font-weight:600
+}
+  .field label i{font-family:var(--serif);font-style:italic;color:var(--blue-deep);font-weight:700;font-size:14.5px
+}
+
+  input[type=number]
+,select{
+    height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px
+;
+    font-size:14.5px;background:#fff;color:var(--ink);width:100%;min-width:0
+;
+    font-family:var
+(--mono);
+    transition:border-color .15s,box-shadow .15s
+;
+  }
+  select{
+font-family:inherit;font-size:14px;appearance:none;-webkit-appearance:none;padding-right:34px
+;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' fill='none' stroke='%235a6478' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+);
+    background-repeat:no-repeat;background-position:right 12px
+ center}
+  input[type=number]:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(30,94,200,.13
+)}
+  input::placeholder{color:#b3bac9
+}
+
+  .hint{margin:10px 0 12px;font-size:12px;color:var(--ink-3);line-height:1.7
+}
+
+  /* ========== 按钮 ========== */
+  .actions{display:flex;gap:12px;margin-top:24px
+}
+  .btn{height:44px;border-radius:10px;font-size:15px;font-weight:700;cursor
+:pointer;
+       border:1px solid transparent;font-family:inherit;transition:all .15s
+ ease}
+  .btn.primary{flex:2;background:var(--blue);color:#fff;box-shadow:0 2px 6px rgba(30,94,200,.28
+)}
+  .btn.primary:hover{background:var(--blue-deep);transform:translateY(-1px);box-shadow:0 5px 12px rgba(30,94,200,.32
+)}
+  .btn.primary:active{transform:translateY(0);box-shadow:0 1px 3px rgba(30,94,200,.3
+)}
+  .btn.ghost{flex:1;background:#fff;border-color:var(--line);color:var(--ink-2
+)}
+  .btn.ghost:hover{border-color:#b8c2d6;color:var(--ink);background:#f7f9fc
+}
+  .btn.ghost:active{transform:translateY(1px
+)}
+
+  /* ========== 结果卡 ========== */
+  .result-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px
+}
+  .result-head .sec-title{margin:0
+}
+  .badge{font-size:12px;font-weight:700;padding:4px 12px;border-radius:99px
+;
+         background:var(--blue-soft);color:var(--blue-deep);border:1px solid var(--blue-border);white-space
+:nowrap}
+
+  .fig-wrap{background:#fbfcfe;border:1px solid var(--line);border-radius:12px;padding:8px 8px 0;overflow
+:hidden}
+  #figure{width:100%;height:auto;display
+:block}
+  .legend{display:flex;gap:18px;justify-content:center;padding:8px 0 10px;font-size:11px;color:var(--ink-3
+)}
+  .legend .sw{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:5px;vertical-align
+:middle}
+  .sw.k{background:var
+(--blue)}
+  .sw.s{background:var
+(--amber)}
+  .sw.u{background:repeating-linear-gradient(90deg,#b9c2d4 0 4px,transparent 4px 7px
+)}
+
+  /* SVG 元素状态 */
+  .edge{stroke:#b9c2d4;stroke-width:2.5;stroke-dasharray:7 6;transition:stroke .2s
+}
+  .edge.known{stroke:var(--blue);stroke-width:3.5
+;stroke-dasharray:none}
+  .edge.solved{stroke:var(--amber);stroke-width:3.5
+;stroke-dasharray:none}
+  .arc{stroke:#c3cbdb;fill:none;stroke-width:2;stroke-dasharray:4 4;transition:stroke .2s
+}
+  .arc.known{stroke:var(--blue);stroke-width:2.5
+;stroke-dasharray:none}
+  .arc.solved{stroke:var(--amber);stroke-width:2.5
+;stroke-dasharray:none}
+  .rmark{fill:none;stroke:#b9c2d4;stroke-width:2
+}
+  .rmark.known{stroke:var(--blue);stroke-width:2.5
+}
+  .vdot{fill:#7d89a0
+}
+  .vtx{font-family:var(--serif);font-style:italic;font-size:15px;font-weight:700;fill:#3a4459
+}
+  .elbl .s{font-family:var(--serif);font-style:italic;font-size:15px;font-weight:700;fill:#8d96a8
+}
+  .elbl.known .s{fill:var
+(--blue)}
+  .elbl.solved .s{fill:var
+(--amber-deep)}
+  .elbl .v{font-family:var(--mono);font-size:11px;fill:#5a6478
+}
+  .elbl.solved .v{fill:var(--amber-deep);font-weight:700
+}
+  .albl{font-family:var(--serif);font-style:italic;font-size:14px;font-weight:700;fill:#8d96a8
+}
+  .albl.as-value{font-family:var(--mono);font-style:normal;font-size:11px;font-weight:600
+}
+  .albl.known{fill:var
+(--blue)}
+  .albl.solved{fill:var(--amber-deep);font-weight:800
+}
+
+  /* 占位 / 错误 / 提示 */
+  .placeholder{border:1.5px dashed #c9d2e3;border-radius:12px;padding:24px 20px;text-align
+:center;
+               color:var(--ink-3);font-size:13.5px;line-height:1.9;margin-top:14px
+}
+  .placeholder svg{display:block;margin:2px auto 10px
+}
+  .ph-type{font-weight:800;color:var(--blue-deep);font-size:13px
+}
+  .ph-type i{font-family:var
+(--serif)}
+
+  .error{display:flex;gap:10px;align-items:flex-start;margin-top:14px
+;
+         background:var(--red-soft);border:1px solid #f3c2c6;color:#a82832
+;
+         border-radius:10px;padding:12px 14px;font-size:14px;font-weight:600;line-height:1.6
+}
+  .error svg{flex:none;margin-top:2px
+}
+
+  .note{display:flex;gap:10px;align-items:center;margin-top:14px
+;
+        background:var(--blue-soft);border:1px solid var(--blue-border);color:var
+(--blue-deep);
+        border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600
+}
+  .note svg{flex
+:none}
+
+  /* 数值网格 */
+  .val-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:14px
+}
+  .vrow{display:flex;align-items:baseline;gap:9px;padding:9px 12px;border-radius:9px
+;
+        background:#f7f9fc;border:1px
+ solid transparent}
+  .vrow.known .num{color:var(--ink-2
+)}
+  .vrow.solved{background:var
+(--amber-soft)}
+  .vrow .sym{font-family:var(--serif);font-style:italic;font-weight:700;font-size:17px;min-width:16px;color:var(--ink-2
+)}
+  .vrow.solved .sym{color:var
+(--amber-deep)}
+  .vrow .desc{font-size:12px;color:var(--ink-3);flex:1;white-space:nowrap;overflow:hidden;text-overflow
+:ellipsis}
+  .vrow .num{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--ink);white-space
+:nowrap}
+  .vrow.solved .num{color:var(--amber-deep);font-weight:800
+}
+  .vrow .tag{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:700;flex
+:none}
+  .vrow.known .tag{background:#eceff5;color:var(--ink-3
+)}
+  .vrow.solved .tag{background:var(--amber);color:#fff
+}
+
+  /* 计算过程 */
+  .steps-title{margin-top:18px
+}
+  .steps pre{font-family:var(--mono);font-size:12.5px;line-height:1.8;background:#f7f9fc
+;
+             border:1px solid var(--line);border-radius:10px;padding:12px 14px
+;
+             white-space:pre-wrap;word-break:break-word;color:#3a4459
+}
+
+  /* 附加信息 */
+  .extra{display:flex;gap:12px;margin-top:14px
+}
+  .extra .item{flex:1;background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:10px 14px
+}
+  .extra .k{font-size:12px;color:var(--ink-3
+)}
+  .extra .v{font-family:var(--mono);font-size:15px;font-weight:700;margin-top:2px
+}
+
+  .foot{text-align:center;margin-top:34px;font-size:12px;color:var(--ink-3
+)}
+
+  /* ========== 响应式 ========== */
+  @media (max-width:880px
+){
+    .layout{grid-template-columns:1
+fr}
+    .val-grid{grid-template-columns:1
+fr}
+    h1{font-size:28px
+}
+  }
+  @media (max-width:560px
+){
+    .fields,.fields.three{grid-template-columns:1
+fr}
+    .extra{flex-direction
+:column}
+    .wrap{padding-top:30px
+}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 标题区 -->
+  <header>
+    <div class="kicker">GEOMETRY · TRIANGLE SOLVER</div>
+    <h1>三角形条件补充</h1>
+    <p class="sub">选择已知条件类型，输入数据后计算其余边和角</p>
+  </header>
+
+  <main class="layout">
+
+    <!-- ===== 左卡：输入 ===== -->
+    <section class="card">
+      <div class="sec">
+        <h2 class="sec-title">条件类型</h2>
+        <select id="typeSelect" aria-label="选择已知条件类型">
+          <option value="SSS">SSS · 已知三条边，求三个角</option>
+          <option value="SAS">SAS · 已知两条边及其夹角</option>
+          <option value="ASA">ASA / AAS · 已知两个角及一条边</option>
+          <option value="RIGHT">RIGHT · 直角三角形（斜边 + 一条直角边）</option>
+        </select>
+        <div class="type-desc" id="typeDesc"></div>
+      </div>
+
+      <div class="sec">
+        <h2 class="sec-title">输入数据 <span class="unit-note">角度单位：度（°）</span></h2>
+
+        <!-- SSS 面板 -->
+        <div class="panel" data-panel="SSS">
+          <div class="fields three">
+            <div class="field">
+              <label>边 <i>a</i>（∠A 的对边）</label>
+              <input type="number" step="any" placeholder="如 5" data-key="a">
+            </div>
+            <div class="field">
+              <label>边 <i>b</i>（∠B 的对边）</label>
+              <input type="number" step="any" placeholder="如 6" data-key="b">
+            </div>
+            <div class="field">
+              <label>边 <i>c</i>（∠C 的对边）</label>
+              <input type="number" step="any" placeholder="如 7" data-key="c">
+            </div>
+          </div>
+        </div>
+
+        <!-- SAS 面板 -->
+        <div class="panel hidden" data-panel="SAS">
+          <div class="fields">
+            <div class="field full">
+              <label>已知夹角的位置</label>
+              <select id="sasAt">
+                <option value="A">角 A —— 输入边 b、边 c 与角 A</option>
+                <option value="B">角 B —— 输入边 a、边 c 与角 B</option>
+                <option value="C">角 C —— 输入边 a、边 b 与角 C</option>
+              </select>
+            </div>
+          </div>
+          <div class="fields three" style="margin-top:14px">
+            <div class="field">
+              <label id="sasL1">边 <i>b</i></label>
+              <input type="number" step="any" placeholder="边长" data-key="s1">
+            </div>
+            <div class="field">
+              <label id="sasL2">边 <i>c</i></label>
+              <input type="number" step="any" placeholder="边长" data-key="s2">
+            </div>
+            <div class="field">
+              <label id="sasL3">角 <i>A</i>（度 °）</label>
+              <input type="number" step="any" placeholder="0 – 180" data-key="ang">
+            </div>
+          </div>
+        </div>
+
+        <!-- ASA / AAS 面板 -->
+        <div class="panel hidden" data-panel="ASA">
+          <div class="fields">
+            <div class="field">
+              <label>已知的两个角</label>
+              <select id="asaCombo">
+                <option value="AB">角 A 与 角 B</option>
+                <option value="AC">角 A 与 角 C</option>
+                <option value="BC">角 B 与 角 C</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>已知边的位置</label>
+              <select id="asaSide">
+                <option value="a">边 a（∠A 的对边）</option>
+                <option value="b">边 b（∠B 的对边）</option>
+                <option value="c">边 c（∠C 的对边）</option>
+              </select>
+            </div>
+          </div>
+          <p class="hint" id="asaHint"></p>
+          <div class="fields three">
+            <div class="field">
+              <label id="asaL1">角 <i>A</i>（度 °）</label>
+              <input type="number" step="any" placeholder="如 50" data-key="ang1">
+            </div>
+            <div class="field">
+              <label id="asaL2">角 <i>B</i>（度 °）</label>
+              <input type="number" step="any" placeholder="如 60" data-key="ang2">
+            </div>
+            <div class="field">
+              <label id="asaL3">边 <i>a</i>（对角 <i>A</i>）</label>
+              <input type="number" step="any" placeholder="边长" data-key="side">
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT 面板 -->
+        <div class="panel hidden" data-panel="RIGHT">
+          <div class="fields">
+            <div class="field full">
+              <label>已知直角边</label>
+              <select id="rtLeg">
+                <option value="a">直角边 a（∠A 的对边）</option>
+                <option value="b">直角边 b（∠B 的对边）</option>
+              </select>
+            </div>
+          </div>
+          <p class="hint">直角固定位于角 C（∠C = 90°），c 为斜边。</p>
+          <div class="fields">
+            <div class="field">
+              <label>斜边 <i>c</i></label>
+              <input type="number" step="any" placeholder="斜边长，须大于直角边" data-key="hyp">
+            </div>
+            <div class="field">
+              <label id="rtLegLbl">直角边 <i>a</i></label>
+              <input type="number" step="any" placeholder="直角边长" data-key="leg">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="calcBtn" class="btn primary" type="button">计算</button>
+        <button id="resetBtn" class="btn ghost" type="button">重置</button>
+      </div>
+    </section>
+
+    <!-- ===== 右卡：示意图 + 结果 ===== -->
+    <section class="card">
+      <div class="result-head">
+        <h2 class="sec-title">计算结果</h2>
+        <span id="triBadge" class="badge hidden"></span>
+      </div>
+
+      <!-- 三角形示意图：已知标蓝、求解标琥珀、计算后标注数值 -->
+      <div class="fig-wrap">
+        <svg id="figure" viewBox="0 0 320 240" role="img" aria-label="三角形示意图">
+          <line id="edge-c" class="edge" x1="84"  y1="30"  x2="34"  y2="196"/>
+          <line id="edge-b" class="edge" x1="286" y1="196" x2="84"  y2="30"/>
+          <line id="edge-a" class="edge" x1="34"  y1="196" x2="286" y2="196"/>
+          <g id="dyn"></g>
+          <circle class="vdot" cx="84"  cy="30"  r="3.2"/>
+          <circle class="vdot" cx="34"  cy="196" r="3.2"/>
+          <circle class="vdot" cx="286" cy="196" r="3.2"/>
+          <text class="vtx" x="84"  y="19"  text-anchor="middle">A</text>
+          <text class="vtx" x="20"  y="202" text-anchor="middle">B</text>
+          <text class="vtx" x="300" y="202" text-anchor="middle">C</text>
+          <text id="lbl-a" class="elbl" x="160" y="220" text-anchor="middle"><tspan class="s">a</tspan><tspan id="val-a" class="v" x="160" dy="14"></tspan></text>
+          <text id="lbl-b" class="elbl" x="206" y="93"  text-anchor="middle"><tspan class="s">b</tspan><tspan id="val-b" class="v" x="206" dy="14"></tspan></text>
+          <text id="lbl-c" class="elbl" x="33"  y="105" text-anchor="middle"><tspan class="s">c</tspan><tspan id="val-c" class="v" x="33"  dy="14"></tspan></text>
+        </svg>
+        <div class="legend">
+          <span><i class="sw k"></i>已知</span>
+          <span><i class="sw s"></i>求解</span>
+          <span><i class="sw u"></i>待求</span>
+        </div>
+      </div>
+
+      <!-- 占位引导 -->
+      <div id="placeholder" class="placeholder">
+        <svg width="46" height="36" viewBox="0 0 320 240"><path d="M84 30 L286 196 L34 196 Z" fill="none" stroke="#c9d2e3" stroke-width="12" stroke-linejoin="round"/></svg>
+        <p class="ph-type" id="phType"></p>
+        <p id="phText"></p>
+      </div>
+
+      <!-- 错误提示 -->
+      <div id="errorBox" class="error hidden" role="alert">
+        <svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.6v5.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="14.2" r="1.15" fill="currentColor"/></svg>
+        <span id="errMsg"></span>
+      </div>
+
+      <!-- 数值结果 -->
+      <div id="resultBody" class="hidden">
+        <div class="val-grid" id="valueGrid"></div>
+
+        <div id="rightNote" class="note hidden">
+          <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3.5 2.5v11h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3.5 8.5h6v5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span id="rightMsg"></span>
+        </div>
+
+        <h3 class="sec-title steps-title">计算过程</h3>
+        <pre id="stepsPre"></pre>
+
+        <div class="extra" id="extraInfo"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">边长保留 4 位小数 · 角度保留 2 位小数 · 角度单位为度（°）</footer>
+</div>
+
+<script>
+'use strict'
+;
+
+/* =========================================================
+   常量与工具函数
+========================================================= */
+const DEG = Math.PI / 180
+;
+const d2r = d => d * DEG;                       // 角度 → 弧度
+const r2d = r => r / DEG;                       // 弧度 → 角度
+const acosd = c => r2d(Math.acos(Math.min(1, Math.max(-1, c)))); // 反余弦（含定义域钳制）
+const asind  = s => r2d(Math.asin(Math.min(1, Math.max(-1, s)))); // 反正弦（含定义域钳制）
+const fmtLen = v => v.toFixed(4);               // 边长：统一 4 位小数
+const fmtAng = v => v.toFixed(2) + '°';         // 角度：统一 2 位小数 + °
+
+/* 边 ↔ 对角 的映射 */
+const OPPOSITE = { a:'A', b:'B', c:'C'
+ };
+
+/* SAS：夹角位置 → 两条邻边 / 第三边（对边）/ 其余两角 / 已知集合 */
+const
+ SAS_CFG = {
+  A:{ s1:'b', s2:'c', ang:'A', opp:'a', o1:'B', o2:'C', known:['b','c','A'
+] },
+  B:{ s1:'a', s2:'c', ang:'B', opp:'b', o1:'A', o2:'C', known:['a','c','B'
+] },
+  C:{ s1:'a', s2:'b', ang:'C', opp:'c', o1:'A', o2:'B', known:['a','b','C'
+] }
+};
+/* ASA：组合 → 两个已知角 */
+const ASA_CFG = { AB:['A','B'], AC:['A','C'], BC:['B','C'
+] };
+/* 组合 → 两已知角的夹边（用于区分 ASA / AAS 情形） */
+const ASA_INC = { AB:'c', AC:'b', BC:'a'
+ };
+
+const
+ TYPE_DESC = {
+  SSS:'已知三条边长，用余弦定理求出三个内角。'
+,
+  SAS:'已知两条边及其夹角，用余弦定理求第三边，再求其余两角。'
+,
+  ASA:'已知两个角和一条边（该边可能是两角的夹边，也可能是某一角的对边），用内角和与正弦定理求解。'
+,
+  RIGHT:'直角位于角 C。已知斜边 c 与一条直角边，用勾股定理与反正弦求另一直角边及两个锐角。'
+};
+const
+ TYPE_NAME = {
+  SSS:'SSS · 已知三条边', SAS:'SAS · 两边及夹角'
+,
+  ASA:'ASA / AAS · 两角及一边', RIGHT:'RIGHT · 直角三角形'
+};
+const
+ TYPE_PH = {
+  SSS:'请输入三条边长，点击「计算」后此处将展示三个角的求解结果，并在上方图形中标注数值。'
+,
+  SAS:'请选择夹角位置，输入两条邻边与夹角，点击「计算」求第三边与其余两角。'
+,
+  ASA:'请选择两个已知角与一条已知边的位置，点击「计算」求第三角与其余两边。'
+,
+  RIGHT:'请输入斜边 c 与一条直角边，点击「计算」求另一直角边与两个锐角。'
+};
+
+/* 常用 DOM 引用 */
+const $ = id => document
+.getElementById(id);
+const typeSelect = $('typeSelect'), typeDesc = $('typeDesc'
+);
+const sasAt = $('sasAt'), sasL1 = $('sasL1'), sasL2 = $('sasL2'), sasL3 = $('sasL3'
+);
+const asaCombo = $('asaCombo'), asaSide = $('asaSide'
+);
+const asaL1 = $('asaL1'), asaL2 = $('asaL2'), asaL3 = $('asaL3'), asaHint = $('asaHint'
+);
+const rtLeg = $('rtLeg'), rtLegLbl = $('rtLegLbl'
+);
+const calcBtn = $('calcBtn'), resetBtn = $('resetBtn'
+);
+const triBadge = $('triBadge'), placeholder = $('placeholder'), phType = $('phType'), phText = $('phText'
+);
+const errorBox = $('errorBox'), errMsg = $('errMsg'
+);
+const resultBody = $('resultBody'), valueGrid = $('valueGrid'
+);
+const rightNote = $('rightNote'), rightMsg = $('rightMsg'
+);
+const stepsPre = $('stepsPre'), extraInfo = $('extraInfo'
+);
+
+/* =========================================================
+   图形层：SVG 示意图（顶点坐标、角弧、直角标记、角标签）
+========================================================= */
+const VERTS = { A:[84,30], B:[34,196], C:[286,196
+] };
+
+function unitVec(from, to)
+{
+  const dx = to[0]-from[0], dy = to[1]-from[1], n = Math
+.hypot(dx,dy);
+  return
+ [dx/n, dy/n];
+}
+
+/* 生成三个内角的角弧、角标签以及直角标记 */
+function buildFigure()
+{
+  const NS = 'http://www.w3.org/2000/svg'
+;
+  const dyn = $('dyn'
+);
+  const R = 24;                 // 角弧半径
+
+  for(const k of ['A','B','C'
+]){
+    const
+ v = VERTS[k];
+    const others = ['A','B','C'].filter(x => x !== k).map(x =>
+ VERTS[x]);
+    const u1 = unitVec(v, others[0
+]);
+    const u2 = unitVec(v, others[1
+]);
+    const cross = u1[0]*u2[1] - u1[1]*u2[0
+];
+    const sweep = cross > 0 ? 1 : 0
+;
+    const s = [v[0]+R*u1[0], v[1]+R*u1[1
+]];
+    const e = [v[0]+R*u2[0], v[1]+R*u2[1
+]];
+
+    const path = document.createElementNS(NS,'path'
+);
+    path.setAttribute(
+'d'
+,
+      `M ${s[0].toFixed(2)} ${s[1].toFixed(2)} A ${R} ${R} 0 0 ${sweep} ${e[0].toFixed(2)} ${e[1].toFixed(2)}`
+);
+    path.setAttribute(
+'class','arc'
+);
+    path.id = 
+'arc-'
+ + k;
+    dyn.appendChild(path);
+
+    // 角标签：沿内角平分线方向放置
+    let bis = [u1[0]+u2[0], u1[1]+u2[1
+]];
+    const nb = Math.hypot(bis[0], bis[1
+]);
+    bis = [bis[
+0]/nb, bis[1
+]/nb];
+    const D = 44
+;
+    const t = document.createElementNS(NS,'text'
+);
+    t.setAttribute(
+'x', (v[0]+D*bis[0]).toFixed(1
+));
+    t.setAttribute(
+'y', (v[1]+D*bis[1]).toFixed(1
+));
+    t.setAttribute(
+'text-anchor','middle'
+);
+    t.setAttribute(
+'class','albl'
+);
+    t.id = 
+'albl-'
+ + k;
+    t.textContent = k;
+    dyn.appendChild(t);
+  }
+
+  // 直角标记（RIGHT 类型在顶点 C 处显示的小方块）
+  const C = VERTS.C, r2 = 14
+;
+  const
+ uCB = unitVec(C, VERTS.B), uCA = unitVec(C, VERTS.A);
+  const P1 = [C[0]+r2*uCB[0], C[1]+r2*uCB[1
+]];
+  const P3 = [C[0]+r2*uCA[0], C[1]+r2*uCA[1
+]];
+  const P2 = [P1[0]+r2*uCA[0], P1[1]+r2*uCA[1
+]];
+  const mk = document.createElementNS(NS,'path'
+);
+  mk.setAttribute(
+'d', `M ${P3[0].toFixed(1)} ${P3[1].toFixed(1)} L ${P2[0].toFixed(1)} ${P2[1].toFixed(1)} L ${P1[0].toFixed(1)} ${P1[1].toFixed(1)}`
+);
+  mk.setAttribute(
+'class','rmark'
+);
+  mk.id = 
+'right-mark'
+;
+  mk.style.display = 
+'none'
+;
+  dyn.appendChild(mk);
+}
+
+/* 读取当前类型下的“已知元素”集合（小写=边，大写=角） */
+function currentKnownSet()
+{
+  const
+ t = typeSelect.value;
+  if(t === 'SSS')   return ['a','b','c'
+];
+  if(t === 'SAS')   return
+ SAS_CFG[sasAt.value].known;
+  if(t === 'ASA')   return
+ [...ASA_CFG[asaCombo.value], asaSide.value];
+  return ['c', rtLeg.value, 'C'];   // RIGHT：斜边、所选直角边、直角 C
+}
+
+/* 更新示意图高亮与数值标注（res 为 null 时回到“仅已知高亮”状态） */
+function updateFigure(res = null)
+{
+  const
+ known = currentKnownSet();
+  const
+ has = !!res;
+  const isRightType = typeSelect.value === 'RIGHT'
+;
+
+  // 三条边
+  for(const e of ['a','b','c'
+]){
+    const
+ isK = known.includes(e), isS = has && !isK;
+    const line = $('edge-'+e), lbl = $('lbl-'
++e);
+    line.classList.toggle(
+'known'
+, isK);
+    line.classList.toggle(
+'solved'
+, isS);
+    lbl.classList.toggle(
+'known'
+, isK);
+    lbl.classList.toggle(
+'solved'
+, isS);
+    $(
+'val-'+e).textContent = has ? fmtLen(res[e]) : ''
+;
+  }
+
+  // 直角标记 / 角 C 弧的切换
+  const arcC = $('arc-C'), rmark = $('right-mark'
+);
+  if
+(isRightType){
+    arcC.style.display = 
+'none'
+;
+    rmark.style.display = 
+''
+;
+    rmark.classList.toggle(
+'known', true
+);
+  }
+else
+{
+    arcC.style.display = 
+''
+;
+    rmark.style.display = 
+'none'
+;
+  }
+
+  // 三个角
+  for(const g of ['A','B','C'
+]){
+    const
+ isK = known.includes(g), isS = has && !isK;
+    const arc = $('arc-'+g), lbl = $('albl-'
++g);
+    arc.classList.toggle(
+'known'
+, isK);
+    arc.classList.toggle(
+'solved'
+, isS);
+    lbl.classList.toggle(
+'known'
+, isK);
+    lbl.classList.toggle(
+'solved'
+, isS);
+    if
+(has){
+      lbl.textContent = fmtAng(res[g]);
+      lbl.classList.add(
+'as-value'
+);
+    }
+else if(isRightType && g === 'C'
+){
+      lbl.textContent = 
+'90°'
+;
+      lbl.classList.add(
+'as-value'
+);
+    }
+else
+{
+      lbl.textContent = g;
+      lbl.classList.remove(
+'as-value'
+);
+    }
+  }
+}
+
+/* =========================================================
+   数据层：读取并收集当前面板的全部输入
+========================================================= */
+function collectData()
+{
+  const
+ t = typeSelect.value;
+  const panel = document.querySelector(`.panel[data-panel="${t}"]`
+);
+  const
+ vals = {};
+
+  // 数字输入：空 / NaN 一律拦截
+  for(const inp of panel.querySelectorAll('input[type="number"]'
+)){
+    const
+ raw = inp.value.trim();
+    const num = Number
+(raw);
+    if(raw === '' || !Number
+.isFinite(num)){
+      return { ok:false, msg:'请完整填写所有输入项'
+ };
+    }
+    vals[inp.dataset.key] = { raw, num };   
+// raw 用于“计算过程”代入展示
+  }
+
+  // 下拉配置
+  if(t === 'SAS'
+)   vals.angleAt  = sasAt.value;
+  if(t === 'ASA'
+){  vals.combo = asaCombo.value; vals.sideName = asaSide.value; }
+  if(t === 'RIGHT'
+) vals.legName  = rtLeg.value;
+
+  return { ok:true, values
+: vals };
+}
+
+/* =========================================================
+   校验层：合法性检查（合法返回 null，否则返回错误文案）
+========================================================= */
+function checkEdge(name, num)
+{
+  return num > 0 ? null : `边长必须大于 0（边 ${name}）`
+;
+}
+function checkAngle(name, num)
+{
+  return (num > 0 && num < 180) ? null : `角度必须大于 0° 且小于 180°（${name}）`
+;
+}
+
+function validateData(type, v)
+{
+  if(type === 'SSS'
+){
+    for(const k of ['a','b','c'
+]){
+      const
+ err = checkEdge(k, v[k].num);
+      if(err) return
+ err;
+    }
+    const
+ a = v.a.num, b = v.b.num, c = v.c.num;
+    if
+(!(a + b > c && a + c > b && b + c > a)){
+      return '三条边无法构成三角形（需满足任意两边之和大于第三边）'
+;
+    }
+    return null
+;
+  }
+
+  if(type === 'SAS'
+){
+    const
+ cfg = SAS_CFG[v.angleAt];
+    let
+ err = checkEdge(cfg.s1, v.s1.num) || checkEdge(cfg.s2, v.s2.num);
+    if(err) return
+ err;
+    if(!(v.ang.num > 0 && v.ang.num < 180
+)){
+      return `夹角必须大于 0° 且小于 180°（角 ${cfg.ang}）`
+;
+    }
+    return null
+;
+  }
+
+  if(type === 'ASA'
+){
+    const
+ [k1, k2] = ASA_CFG[v.combo];
+    let err = checkAngle('角 ' + k1, v.ang1.num) || checkAngle('角 '
+ + k2, v.ang2.num) || checkEdge(v.sideName, v.side.num);
+    if(err) return
+ err;
+    if(v.ang1.num + v.ang2.num >= 180
+){
+      return '两角之和必须小于 180°，无法构成三角形'
+;
+    }
+    return null
+;
+  }
+
+  // RIGHT
+  let err = checkEdge('c'
+, v.hyp.num) || checkEdge(v.legName, v.leg.num);
+  if(err) return
+ err;
+  if
+(v.hyp.num <= v.leg.num){
+    return `直角三角形的斜边必须大于直角边（需满足 c > ${v.legName}）`
+;
+  }
+  return null
+;
+}
+
+/* =========================================================
+   计算层：按类型解三角形，返回包含全部边角的对象
+========================================================= */
+function solveTriangle(type, v)
+{
+  if(type === 'SSS')   return
+ solveSSS(v);
+  if(type === 'SAS')   return
+ solveSAS(v);
+  if(type === 'ASA')   return
+ solveASA(v);
+  return
+ solveRIGHT(v);
+}
+
+/* SSS：余弦定理求两角，内角和求第三角 */
+function solveSSS(v)
+{
+  const
+ a = v.a.num, b = v.b.num, c = v.c.num;
+  const
+ ra = v.a.raw, rb = v.b.raw, rc = v.c.raw;
+
+  const cosA = (b*b + c*c - a*a) / (2
+*b*c);
+  const
+ A = acosd(cosA);
+  const cosB = (a*a + c*c - b*b) / (2
+*a*c);
+  const
+ B = acosd(cosB);
+  const C = 180
+ - A - B;
+
+  const
+ steps = [
+    '余弦定理求角 A：'
+,
+    `  cos A = (b²+c²−a²)/(2·b·c) = (${rb}²+${rc}²−${ra}²)/(2×${rb}×${rc}) = ${cosA.toFixed(6)}`
+,
+    `  A = arccos(${cosA.toFixed(6)}) ≈ ${A.toFixed(2)}°`
+,
+    '余弦定理求角 B：'
+,
+    `  cos B = (a²+c²−b²)/(2·a·c) = (${ra}²+${rc}²−${rb}²)/(2×${ra}×${rc}) = ${cosB.toFixed(6)}`
+,
+    `  B = arccos(${cosB.toFixed(6)}) ≈ ${B.toFixed(2)}°`
+,
+    '内角和求角 C：'
+,
+    `  C = 180° − A − B = 180° − ${A.toFixed(2)}° − ${B.toFixed(2)}° ≈ ${C.toFixed(2)}°`
+  ];
+  return { a, b, c, A, B, C, known:['a','b','c'
+], steps };
+}
+
+/* SAS：余弦定理求第三边 → 余弦定理求一个未知角 → 内角和求最后一个角 */
+function solveSAS(v)
+{
+  const
+ cfg = SAS_CFG[v.angleAt];
+  const
+ e1 = v.s1.num, e2 = v.s2.num, angV = v.ang.num;
+
+  const oppSq = e1*e1 + e2*e2 - 2*e1*e2*Math
+.cos(d2r(angV));
+  const opp = Math
+.sqrt(oppSq);
+
+  // 角 o1 的对边是 s1，用余弦定理（数值更稳定）
+  const cosO1 = (opp*opp + e2*e2 - e1*e1) / (2
+*opp*e2);
+  const
+ O1 = acosd(cosO1);
+  const O2 = 180
+ - angV - O1;
+
+  const out = { a:0, b:0, c:0, A:0, B:0, C:0
+ };
+  out[cfg.s1] = e1;  out[cfg.s2] = e2;  out[cfg.ang] = angV;
+  out[cfg.opp] = opp; out[cfg.o1] = O1; out[cfg.o2] = O2;
+
+  const
+ steps = [
+    `余弦定理求第三边 ${cfg.opp}：`
+,
+    `  ${cfg.opp}² = ${cfg.s1}²+${cfg.s2}²−2·${cfg.s1}·${cfg.s2}·cos ${cfg.ang} = ${v.s1.raw}²+${v.s2.raw}²−2×${v.s1.raw}×${v.s2.raw}×cos ${v.ang.raw}° = ${oppSq.toFixed(4)}`
+,
+    `  ${cfg.opp} = √${oppSq.toFixed(4)} ≈ ${opp.toFixed(4)}`
+,
+    `余弦定理求角 ${cfg.o1}（数值更稳定）：`
+,
+    `  cos ${cfg.o1} = (${cfg.opp}²+${cfg.s2}²−${cfg.s1}²)/(2·${cfg.opp}·${cfg.s2}) = ${cosO1.toFixed(6)}`
+,
+    `  ${cfg.o1} = arccos(${cosO1.toFixed(6)}) ≈ ${O1.toFixed(2)}°`
+,
+    `内角和求角 ${cfg.o2}：`
+,
+    `  ${cfg.o2} = 180° − ${cfg.ang}° − ${O1.toFixed(2)}° ≈ ${O2.toFixed(2)}°`
+  ];
+  return { ...out, known
+: cfg.known, steps };
+}
+
+/* ASA / AAS：内角和求第三角 → 正弦定理求其余两边 */
+function solveASA(v)
+{
+  const
+ [k1, k2] = ASA_CFG[v.combo];
+  const
+ ang1 = v.ang1.num, ang2 = v.ang2.num, s0 = v.side.num;
+  const
+ sideName = v.sideName;
+  const K3 = ['A','B','C'].find(k => k !== k1 && k !== k2);  // 第三个角
+
+  const out = { a:0, b:0, c:0, A:0, B:0, C:0
+ };
+  out[k1] = ang1;  out[k2] = ang2;  out[K3] = 
+180
+ - ang1 - ang2;
+  out[sideName] = s0;
+
+  // 基准：已知边与其对角（无论该边属于哪种位置，方法一致）
+  const
+ p0 = OPPOSITE[sideName];
+  const ratio = s0 / Math
+.sin(d2r(out[p0]));
+  for(const e of ['a','b','c'
+]){
+    if(e !== sideName) out[e] = ratio * Math
+.sin(d2r(out[OPPOSITE[e]]));
+  }
+
+  const rest = ['a','b','c'].filter(e =>
+ e !== sideName)
+    .map(
+e => `  ${e} = k × sin ${OPPOSITE[e]} = ${ratio.toFixed(6)} × sin(${out[OPPOSITE[e]].toFixed(2)}°) ≈ ${out[e].toFixed(4)}`
+);
+
+  const
+ steps = [
+    `内角和求第三个角 ${K3}：`
+,
+    `  ${K3} = 180° − ${k1}° − ${k2}° = 180° − ${v.ang1.raw}° − ${v.ang2.raw}° ≈ ${out[K3].toFixed(2)}°`
+,
+    '正弦定理：a / sin A = b / sin B = c / sin C'
+,
+    `以已知边 ${sideName}（对角 ${p0}）为基准：`
+,
+    `  k = ${sideName} / sin ${p0} = ${v.side.raw} / sin(${out[p0].toFixed(2)}°) = ${ratio.toFixed(6)}`
+,
+    ...rest
+  ];
+  return { ...out, known
+: [k1, k2, sideName], steps };
+}
+
+/* RIGHT：勾股定理 + 反正弦，直角固定在角 C */
+function solveRIGHT(v)
+{
+  const
+ legName = v.legName;
+  const
+ hyp = v.hyp.num, leg = v.leg.num;
+  const other = legName === 'a' ? 'b' : 'a'
+;
+
+  const out = { a:0, b:0, c:hyp, A:0, B:0, C:90
+ };
+  out[legName] = leg;
+  out[other] = 
+Math
+.sqrt(hyp*hyp - leg*leg);
+
+  let
+ steps;
+  if(legName === 'a'
+){
+    out.A = asind(leg / hyp);
+    out.B = 
+90
+ - out.A;
+    steps = [
+      '勾股定理求另一直角边 b：'
+,
+      `  b = √(c²−a²) = √(${v.hyp.raw}²−${v.leg.raw}²) ≈ ${out.b.toFixed(4)}`
+,
+      '反正弦求锐角 A：'
+,
+      `  A = arcsin(a/c) = arcsin(${v.leg.raw}/${v.hyp.raw}) ≈ ${out.A.toFixed(2)}°`
+,
+      '两锐角互余求角 B：'
+,
+      `  B = 90° − A = 90° − ${out.A.toFixed(2)}° ≈ ${out.B.toFixed(2)}°`
+    ];
+  }
+else
+{
+    out.B = asind(leg / hyp);
+    out.A = 
+90
+ - out.B;
+    steps = [
+      '勾股定理求另一直角边 a：'
+,
+      `  a = √(c²−b²) = √(${v.hyp.raw}²−${v.leg.raw}²) ≈ ${out.a.toFixed(4)}`
+,
+      '反正弦求锐角 B：'
+,
+      `  B = arcsin(b/c) = arcsin(${v.leg.raw}/${v.hyp.raw}) ≈ ${out.B.toFixed(2)}°`
+,
+      '两锐角互余求角 A：'
+,
+      `  A = 90° − B = 90° − ${out.B.toFixed(2)}° ≈ ${out.A.toFixed(2)}°`
+    ];
+  }
+  return { ...out, known:['c', legName, 'C'
+], steps };
+}
+
+/* 三角形分类：直角/钝角/锐角 + 等边/等腰（用于徽章与直角提示） */
+function classify(res)
+{
+  let rightAt = null, obtuseAt = null
+;
+  for(const k of ['A','B','C'
+]){
+    const d = res[k] - 90
+;
+    if(Math.abs(d) < 0.005
+) rightAt = k;
+    else if(d > 0
+) obtuseAt = k;
+  }
+  const eps = 1e-6 * Math.max(res.a, res.b, res.c, 1
+);
+  const eq  = Math.abs(res.a-res.b) < eps && Math
+.abs(res.b-res.c) < eps;
+  const iso = !eq && (Math.abs(res.a-res.b) < eps || Math.abs(res.b-res.c) < eps || Math
+.abs(res.a-res.c) < eps);
+  const angT = rightAt ? '直角三角形' : obtuseAt ? '钝角三角形' : '锐角三角形'
+;
+  const badge = eq ? `等边三角形 · ${angT}` : iso ? `等腰三角形 · ${angT}`
+ : angT;
+  return
+ { rightAt, badge };
+}
+
+/* =========================================================
+   渲染层：把结果对象呈现到页面
+========================================================= */
+function render(res)
+{
+  const
+ cls = classify(res);
+
+  // 分类徽章
+  triBadge.textContent = cls.badge;
+  triBadge.classList.remove(
+'hidden'
+);
+
+  // 六个数值行（已知=灰，求解=琥珀高亮）
+  const
+ defs = [
+    [
+'a','边 BC'], ['b','边 CA'], ['c','边 AB'
+],
+    [
+'A','∠A'], ['B','∠B'], ['C','∠C'
+]
+  ];
+  valueGrid.innerHTML = defs.map(
+([k, d]) =>
+ {
+    const
+ isK = res.known.includes(k);
+    const isEdge = k === 'a' || k === 'b' || k === 'c'
+;
+    const
+ txt = isEdge ? fmtLen(res[k]) : fmtAng(res[k]);
+    return `<div class="vrow ${isK ? 'known' : 'solved'}">`
+         +   
+`<span class="sym">${k}</span>`
+         +   
+`<span class="desc">${d}</span>`
+         +   
+`<span class="num">${txt}</span>`
+         +   
+`<span class="tag">${isK ? '已知' : '求解'}</span>`
+         + 
+`</div>`
+;
+  }).join(
+''
+);
+
+  // 直角提示（任何类型算出 90° 均提示，并给出直角位置）
+  if
+(cls.rightAt){
+    rightMsg.textContent = 
+`该三角形为直角三角形，直角位于 ∠${cls.rightAt}（= 90°）`
+;
+    rightNote.classList.remove(
+'hidden'
+);
+  }
+else
+{
+    rightNote.classList.add(
+'hidden'
+);
+  }
+
+  // 计算过程
+  stepsPre.textContent = res.steps.join(
+'\n'
+);
+
+  // 附加信息：周长 / 面积（海伦公式）/ 外接圆半径
+  const
+ per = res.a + res.b + res.c;
+  const s = per / 2
+;
+  const area = Math.sqrt(Math.max(0
+, s*(s-res.a)*(s-res.b)*(s-res.c)));
+  const Rcirc = res.a / (2 * Math
+.sin(d2r(res.A)));
+  extraInfo.innerHTML = 
+`
+    <div class="item"><div class="k">周长</div><div class="v">
+${fmtLen(per)}
+</div></div>
+    <div class="item"><div class="k">面积（海伦公式）</div><div class="v">
+${fmtLen(area)}
+</div></div>
+    <div class="item"><div class="k">外接圆半径 R</div><div class="v">
+${fmtLen(Rcirc)}</div></div>`
+;
+
+  // 图形标注 + 区块切换
+  updateFigure(res);
+  errorBox.classList.add(
+'hidden'
+);
+  placeholder.classList.add(
+'hidden'
+);
+  resultBody.classList.remove(
+'hidden'
+);
+}
+
+/* 显示错误信息（不输出任何数值结果） */
+function showError(msg)
+{
+  errMsg.textContent = msg;
+  resultBody.classList.add(
+'hidden'
+);
+  triBadge.classList.add(
+'hidden'
+);
+  placeholder.classList.add(
+'hidden'
+);
+  errorBox.classList.remove(
+'hidden'
+);
+}
+
+/* 清空结果区，回到占位引导状态 */
+function clearResults()
+{
+  errorBox.classList.add(
+'hidden'
+);
+  resultBody.classList.add(
+'hidden'
+);
+  triBadge.classList.add(
+'hidden'
+);
+  placeholder.classList.remove(
+'hidden'
+);
+  updateFigure(
+null
+);
+}
+
+/* 清空所有数字输入 */
+function clearInputs()
+{
+  document.querySelectorAll('#typeSelect ~ * input[type="number"], .card input[type="number"]'
+)
+    .forEach(
+i => i.value = ''
+);
+}
+
+/* 根据子下拉选择，动态刷新面板内的标签与说明 */
+function refreshDynLabels()
+{
+  // SAS
+  const
+ cfg = SAS_CFG[sasAt.value];
+  sasL1.innerHTML = 
+`边 <i>${cfg.s1}</i>`
+;
+  sasL2.innerHTML = 
+`边 <i>${cfg.s2}</i>`
+;
+  sasL3.innerHTML = 
+`角 <i>${cfg.ang}</i>（度 °）`
+;
+  // ASA
+  const
+ [k1, k2] = ASA_CFG[asaCombo.value];
+  asaL1.innerHTML = 
+`角 <i>${k1}</i>（度 °）`
+;
+  asaL2.innerHTML = 
+`角 <i>${k2}</i>（度 °）`
+;
+  const
+ sn = asaSide.value;
+  asaL3.innerHTML = 
+`边 <i>${sn}</i>（对角 <i>${OPPOSITE[sn]}</i>）`
+;
+  const
+ inc = ASA_INC[asaCombo.value];
+  asaHint.textContent = (sn === inc)
+    ? 
+`边 ${sn} 恰为角 ${k1} 与角 ${k2} 的夹边（ASA 情形）。`
+    : 
+`边 ${sn} 是角 ${OPPOSITE[sn]} 的对边，不属于两已知角的夹边（AAS 情形）——两种情形均用内角和与正弦定理求解。`
+;
+  // RIGHT
+  rtLegLbl.innerHTML = 
+`直角边 <i>${rtLeg.value}</i>`
+;
+}
+
+/* 切换条件类型：清空旧输入与旧结果，重置子下拉，刷新面板与图形 */
+function switchType()
+{
+  const
+ t = typeSelect.value;
+  document.querySelectorAll('.panel').forEach(p =>
+ {
+    p.classList.toggle(
+'hidden'
+, p.dataset.panel !== t);
+  });
+  typeDesc.textContent = TYPE_DESC[t];
+  phType.innerHTML = 
+`当前类型：<i>${TYPE_NAME[t]}</i>`
+;
+  phText.textContent = TYPE_PH[t];
+
+  // 子下拉恢复默认（旧输入语义已变化，一并清空）
+  sasAt.value = 
+'A'; asaCombo.value = 'AB'; asaSide.value = 'a'; rtLeg.value = 'a'
+;
+  refreshDynLabels();
+  clearInputs();
+  clearResults();
+}
+
+/* =========================================================
+   主流程：数据 → 校验 → 计算 → 渲染
+========================================================= */
+function runCalc()
+{
+  const
+ t = typeSelect.value;
+  const col = collectData();               // ① 数据
+  if(!col.ok){ showError(col.msg); return
+; }
+  const err = validateData(t, col.values); // ② 校验
+  if(err){ showError(err); return
+; }
+  const res = solveTriangle(t, col.values);// ③ 计算
+  render(res);                             
+// ④ 渲染
+}
+
+/* =========================================================
+   事件绑定（全部使用 addEventListener）
+========================================================= */
+typeSelect.addEventListener(
+'change'
+, switchType);
+calcBtn.addEventListener(
+'click'
+, runCalc);
+resetBtn.addEventListener(
+'click', () =>
+ { clearInputs(); clearResults(); });
+
+// 子下拉变化：标签含义改变 → 刷新标签并清空该组输入与旧结果
+for(const el of
+ [sasAt, asaCombo, asaSide, rtLeg]){
+  el.addEventListener(
+'change', () =>
+ {
+    refreshDynLabels();
+    clearInputs();
+    clearResults();
+  });
+}
+
+/* =========================================================
+   初始化
+========================================================= */
+buildFigure();
+switchType();
+</script>
+</body>
+</html>
